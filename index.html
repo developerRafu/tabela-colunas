@@ -90,34 +90,99 @@
         }
       }
 
-      @media (max-width: 768px) {
+      @media (max-width: 767px) {
+        .table-scroll {
+          overflow-x: visible;
+        }
+
+        .responsive-table {
+          display: block;
+          min-width: 0 !important;
+        }
+
+        .responsive-table thead,
+        .responsive-table tbody,
+        .responsive-table tfoot {
+          display: block;
+        }
+
         .responsive-table thead {
-          @apply sr-only;
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
         }
+
         .responsive-table tbody tr {
-          @apply mx-3 my-3 block rounded-lg border border-line bg-paper p-3 shadow-card;
+          display: block;
+          margin: 0.75rem 0.75rem 1rem;
+          padding: 0.75rem;
+          border: 1px solid oklch(90% 0.008 255);
+          border-radius: 0.5rem;
+          background: oklch(100% 0 0);
+          box-shadow: 0 1px 2px oklch(0% 0 0 / 0.06), 0 4px 12px oklch(0% 0 0 / 0.04);
         }
+
+        .responsive-table tbody tr:hover {
+          background: oklch(100% 0 0);
+        }
+
         .responsive-table tbody td {
-          @apply grid grid-cols-[minmax(5rem,38%)_1fr] items-center gap-x-3 border-b border-line py-2;
+          display: grid;
+          grid-template-columns: minmax(5.5rem, 42%) minmax(0, 1fr);
+          align-items: center;
+          gap: 0.5rem 0.75rem;
+          padding: 0.55rem 0;
+          border-bottom: 1px solid oklch(90% 0.008 255);
         }
+
         .responsive-table tbody td::before {
           content: attr(data-label);
-          @apply text-xs font-semibold text-ink-muted;
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: oklch(50% 0.02 255);
+          word-break: break-word;
         }
+
         .responsive-table tbody td:last-child {
-          @apply border-b-0 pt-2;
+          border-bottom: 0;
+          padding-top: 0.35rem;
         }
+
+        .responsive-table tbody td.col-actions {
+          display: flex;
+          justify-content: flex-end;
+          padding-top: 0.25rem;
+        }
+
         .responsive-table tbody td.col-actions::before {
           content: none;
         }
-        .responsive-table tbody td.col-actions {
-          @apply flex justify-end;
-        }
+
         .responsive-table tbody td.col-ok {
-          @apply mb-1 grid-cols-[1fr_auto] border-b border-line pb-3;
+          grid-template-columns: 1fr auto;
+          margin-bottom: 0.25rem;
+          padding-bottom: 0.75rem;
         }
+
+        .responsive-table .cell-field {
+          min-width: 0;
+          width: 100%;
+        }
+
+        .responsive-table .cell-field--lead,
+        .responsive-table .cell-field--badge {
+          width: 100%;
+          max-width: 100%;
+        }
+
         .row-remove {
-          @apply opacity-100;
+          opacity: 1;
         }
       }
 
@@ -135,14 +200,14 @@
     </style>
   </head>
   <body class="min-h-screen bg-canvas font-sans text-base text-ink antialiased">
-    <main class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+    <main class="mx-auto w-full max-w-4xl px-3 py-6 pb-24 sm:px-6 sm:py-10 md:pb-10">
       <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-ink-muted">
+        <p class="text-sm leading-relaxed text-ink-muted">
           Dados em
           <code class="rounded border border-line bg-paper px-1.5 py-0.5 text-[0.85em]">data.json</code>
-          · UTF-8 ao sincronizar com o GitHub
+          <span class="max-sm:block max-sm:mt-1">Sincroniza com o GitHub via token.</span>
         </p>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
           <span
             id="sync-badge"
             data-state="pending"
@@ -161,9 +226,9 @@
         class="overflow-hidden rounded-lg border border-line bg-paper shadow-card"
         aria-labelledby="table-heading"
       >
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
-          <h1 id="table-heading" class="text-xl font-semibold tracking-tight text-ink">Invoices</h1>
-          <div class="flex items-center gap-1" role="toolbar" aria-label="Ações da tabela">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3 py-3 sm:px-5 sm:py-4">
+          <h1 id="table-heading" class="text-lg font-semibold tracking-tight text-ink sm:text-xl">Invoices</h1>
+          <div class="flex items-center gap-1 max-sm:w-full max-sm:justify-end" role="toolbar" aria-label="Ações da tabela">
             <button type="button" class="btn btn-icon btn-ghost text-ink-subtle" id="btn-add-column" title="Adicionar coluna">
               <svg class="size-4" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75">
                 <path d="M8 3v10M3 8h10" stroke-linecap="round" />
@@ -185,8 +250,14 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table id="data-table" class="responsive-table w-full min-w-[640px] border-collapse text-sm">
+        <div
+          id="mobile-columns"
+          class="space-y-2 border-b border-line bg-canvas/50 px-3 py-3 md:hidden"
+          aria-label="Editar colunas no celular"
+        ></div>
+
+        <div class="table-scroll overflow-x-auto">
+          <table id="data-table" class="responsive-table w-full border-collapse text-sm md:min-w-[640px]">
             <thead>
               <tr id="header-row" class="border-b border-line text-left">
                 <th scope="col" class="col-ok w-12 px-5 py-3.5">
@@ -204,17 +275,26 @@
                 </th>
               </tr>
             </thead>
-            <tbody id="table-body" class="divide-y divide-line"></tbody>
+            <tbody id="table-body" class="md:divide-y md:divide-line"></tbody>
           </table>
           <p id="empty-state" class="px-5 py-10 text-center text-sm text-ink-muted" hidden>
             Nenhuma linha ainda. Use o botão de linhas para começar.
           </p>
         </div>
 
-        <p class="border-t border-line bg-canvas/60 px-5 py-2.5 text-xs text-ink-subtle">
-          Coluna Status: Paid, Unpaid, Pending (ou Pago, Pendente). Acentos em português são preservados ao salvar.
+        <p class="border-t border-line bg-canvas/60 px-3 py-2.5 text-xs leading-relaxed text-ink-subtle sm:px-5">
+          Status: Paid / Unpaid / Pending. No celular cada linha vira um card.
         </p>
       </section>
+
+      <div
+        class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-line bg-paper/95 p-3 backdrop-blur-sm md:hidden"
+        role="toolbar"
+        aria-label="Ações rápidas"
+      >
+        <button type="button" class="btn btn-primary flex-1" id="btn-add-row-mobile">+ Linha</button>
+        <button type="button" class="btn flex-1" id="btn-add-column-mobile">+ Coluna</button>
+      </div>
     </main>
 
     <div id="token-dialog" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" hidden>
@@ -280,6 +360,8 @@
         const tokenDialog = document.getElementById('token-dialog');
         const tokenInput = document.getElementById('token-input');
         const selectAllCheckbox = document.getElementById('select-all');
+        const mobileColumnsPanel = document.getElementById('mobile-columns');
+
         function base64ToUtf8(base64) {
           const binary = atob(base64.replace(/\n/g, ''));
           const bytes = new Uint8Array(binary.length);
@@ -496,6 +578,45 @@
           else render();
         }
 
+        function renderMobileColumns() {
+          if (!mobileColumnsPanel) return;
+          mobileColumnsPanel.replaceChildren();
+
+          const title = document.createElement('p');
+          title.className = 'text-xs font-semibold uppercase tracking-wide text-ink-muted';
+          title.textContent = 'Colunas';
+          mobileColumnsPanel.appendChild(title);
+
+          state.columns.forEach((label, index) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'th-field min-w-0 flex-1';
+            input.value = label;
+            input.setAttribute('aria-label', 'Nome da coluna ' + (index + 1));
+            input.addEventListener('change', () => {
+              state.columns[index] = input.value.trim() || 'Coluna ' + (index + 1);
+              if (!input.value.trim()) input.value = state.columns[index];
+              persistAndRender(true);
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-icon btn-ghost size-8 shrink-0';
+            removeBtn.title = 'Remover coluna';
+            removeBtn.setAttribute('aria-label', 'Remover coluna ' + label);
+            removeBtn.innerHTML =
+              '<svg class="size-3.5" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 8h8" stroke-linecap="round"/></svg>';
+            removeBtn.addEventListener('click', () => removeColumn(index));
+
+            row.appendChild(input);
+            row.appendChild(removeBtn);
+            mobileColumnsPanel.appendChild(row);
+          });
+        }
+
         function renderHeader() {
           const actionsTh = headerRow.querySelector('.col-actions');
           headerRow.querySelectorAll('.col-dynamic').forEach((el) => el.remove());
@@ -535,6 +656,7 @@
             th.appendChild(wrap);
             headerRow.insertBefore(th, actionsTh);
           });
+          renderMobileColumns();
         }
 
         function renderBody() {
@@ -546,8 +668,8 @@
             tr.className = 'group transition hover:bg-canvas/70' + (row.ok ? ' row-done' : '');
 
             const tdOk = document.createElement('td');
-            tdOk.className = 'col-ok px-5 py-4';
-            tdOk.dataset.label = 'OK';
+            tdOk.className = 'col-ok px-3 py-3 md:px-5 md:py-4';
+            tdOk.dataset.label = 'Concluído';
             const label = document.createElement('label');
             label.className = 'inline-flex cursor-pointer items-center';
             const checkbox = document.createElement('input');
@@ -567,7 +689,7 @@
 
             state.columns.forEach((colLabel, colIndex) => {
               const td = document.createElement('td');
-              td.className = 'px-5 py-4';
+              td.className = 'px-3 py-3 md:px-5 md:py-4';
               td.dataset.label = colLabel;
 
               const cellInput = document.createElement('input');
@@ -588,7 +710,7 @@
             });
 
             const tdActions = document.createElement('td');
-            tdActions.className = 'col-actions px-2 py-4';
+            tdActions.className = 'col-actions px-2 py-3 md:py-4';
             const removeRow = document.createElement('button');
             removeRow.type = 'button';
             removeRow.className =
@@ -670,6 +792,8 @@
 
         document.getElementById('btn-add-column').addEventListener('click', addColumn);
         document.getElementById('btn-add-row').addEventListener('click', addRow);
+        document.getElementById('btn-add-column-mobile').addEventListener('click', addColumn);
+        document.getElementById('btn-add-row-mobile').addEventListener('click', addRow);
         document.getElementById('btn-clear-done').addEventListener('click', clearDoneRows);
         document.getElementById('btn-sync-settings').addEventListener('click', openTokenDialog);
         document.getElementById('btn-token-cancel').addEventListener('click', closeTokenDialog);
