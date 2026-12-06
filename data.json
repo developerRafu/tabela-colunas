@@ -1,9 +1,17 @@
 {
-  "columns": ["Descrição", "Notas"],
+  "columns": ["Invoice", "Invoice date", "Due date", "Status", "Amount"],
   "rows": [
     {
       "ok": false,
-      "cells": ["", ""]
+      "cells": ["#09293", "05/10/2019", "11/10/2019", "Unpaid", "$2,350.00"]
+    },
+    {
+      "ok": false,
+      "cells": ["#09294", "06/15/2019", "05/18/2019", "Paid", "$2,350.00"]
+    },
+    {
+      "ok": false,
+      "cells": ["#09295", "06/21/2019", "08/10/2019", "Pending", "$2,350.00"]
     }
   ]
 }
